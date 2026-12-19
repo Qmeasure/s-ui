@@ -1,4 +1,4 @@
 [submodule "frontend"]
 	path = frontend
-	url = https://github.com/alireza0/s-ui-frontend
-	branch = main
+	url = https://github.com/Qmeasure/s-ui-frontend
+	branch = feat/per-group-sub-template
