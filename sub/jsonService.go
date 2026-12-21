@@ -77,7 +77,9 @@ func (j *JsonService) GetJson(subId string, format string) (*string, []string, e
 	jsonConfig["outbounds"] = outbounds
 
 	// Add other objects from settings
-	j.addOthers(&jsonConfig, outboundTagSet(*outbounds))
+	if err := j.addOthersForGroup(&jsonConfig, client.Group, outboundTagSet(*outbounds)); err != nil {
+		return nil, nil, err
+	}
 
 	result, _ := json.MarshalIndent(jsonConfig, "", "  ")
 	resultStr := string(result)
@@ -356,6 +358,10 @@ func rulesWithKnownOutbound(rules []interface{}, tags map[string]bool) []interfa
 }
 
 func (j *JsonService) addOthers(jsonConfig *map[string]interface{}, outboundTags map[string]bool) error {
+	return j.addOthersForGroup(jsonConfig, "", outboundTags)
+}
+
+func (j *JsonService) addOthersForGroup(jsonConfig *map[string]interface{}, group string, outboundTags map[string]bool) error {
 	// Default routing rules, used only when the template doesn't define its own.
 	// When the template provides `rules`, they are used verbatim so the user has
 	// full control over ordering (e.g. rules before sniff) and which rules exist.
@@ -380,7 +386,7 @@ func (j *JsonService) addOthers(jsonConfig *map[string]interface{}, outboundTags
 		"rules":                 defaultRules,
 	}
 
-	othersStr, err := j.SettingService.GetSubJsonExt()
+	othersStr, err := j.SettingService.GetSubJsonExtForGroup(group)
 	if err != nil {
 		return err
 	}

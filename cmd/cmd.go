@@ -63,6 +63,7 @@ func ParseCmd() {
 		fmt.Println("    setting        set/reset/show settings")
 		fmt.Println("    healthcheck    exit 0 if the panel is listening on its configured port")
 		fmt.Println("    backup         create a database backup")
+		fmt.Println("    subcheck       render and validate Clash subscriptions offline (read-only)")
 		fmt.Println()
 		adminCmd.Usage()
 		fmt.Println()
@@ -138,6 +139,9 @@ func ParseCmd() {
 			return
 		}
 		backupDb(output, exclude)
+
+	case "subcheck":
+		subCheckCmd(os.Args[2:])
 	default:
 		fmt.Println("Invalid subcommands")
 		flag.Usage()
